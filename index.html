@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030914">
+  <title>SIRIUS | Classified Briefing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030914;
+      --panel: rgba(5, 21, 38, .94);
+      --blue: #35c8ff;
+      --cyan: #b9f2ff;
+      --muted: #82adc2;
+      --line: rgba(53, 200, 255, .38);
+      --red: #ff7185;
+      --green: #7effce;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: #e9faff; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Noto Sans KR", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(0, 116, 184, .22), transparent 43%),
+        linear-gradient(180deg, #06172a 0%, #030b17 60%, #020711 100%);
+    }
+    button { font: inherit; }
+    .grid, .scanlines, .cityline { position: fixed; inset: 0; pointer-events: none; }
+    .grid {
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(42, 168, 220, .13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(42, 168, 220, .13) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(transparent, #000 22%, #000 82%, transparent);
+    }
+    .scanlines {
+      opacity: .10;
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(100, 210, 255, .14) 4px, transparent 5px);
+    }
+    .cityline {
+      inset: auto 0 0;
+      height: 28vh;
+      min-height: 150px;
+      opacity: .43;
+      background: linear-gradient(to top, #020914 0%, rgba(2, 9, 20, .5) 55%, transparent 100%);
+    }
+    .cityline svg { width: 100%; height: 100%; display: block; }
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px clamp(15px, 4vw, 54px);
+    }
+    header {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(53, 200, 255, .23);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 31px; height: 31px; border: 1px solid var(--blue);
+      transform: rotate(45deg); position: relative;
+      box-shadow: 0 0 13px rgba(53, 200, 255, .32);
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: ""; position: absolute; background: var(--blue);
+      box-shadow: 0 0 7px var(--blue);
+    }
+    .brand-mark::before { width: 1px; height: 23px; left: 14px; top: 3px; }
+    .brand-mark::after { height: 1px; width: 23px; top: 14px; left: 3px; }
+    .brand-name { font: 700 13px "Oxanium", monospace; letter-spacing: 2px; color: #e0f8ff; }
+    .brand-sub { font: 500 9px "Oxanium", monospace; letter-spacing: 2px; color: #659db8; margin-top: 4px; }
+    .online {
+      display: flex; align-items: center; gap: 9px;
+      color: #8de5ff; font: 600 10px "Oxanium", monospace; letter-spacing: 1.5px;
+    }
+    .dot { width: 7px; height: 7px; background: #55e4ff; box-shadow: 0 0 10px #35cfff; animation: pulse 1.7s infinite; }
+    @keyframes pulse { 50% { opacity: .25; } }
+    main {
+      width: min(1010px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr minmax(330px, .92fr);
+      gap: clamp(22px, 4vw, 52px);
+      align-items: center;
+      padding: 48px 0;
+    }
+    .kicker {
+      color: var(--blue); font: 600 10px "Oxanium", monospace;
+      letter-spacing: 2.8px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0; color: #ecfbff;
+      font: 700 clamp(38px, 5.4vw, 62px)/.98 "Oxanium", sans-serif;
+      letter-spacing: -.8px; text-shadow: 0 0 22px rgba(40, 185, 255, .17);
+    }
+    h1 span { display: block; color: #55d4ff; margin-top: 8px; }
+    .lead {
+      margin: 24px 0 28px; color: #a5c8d8;
+      font-size: 14px; line-height: 1.9; word-break: keep-all;
+    }
+    .lead strong { color: #eafaff; font-weight: 600; }
+    .metrics {
+      display: flex; padding: 13px 0;
+      border-top: 1px solid rgba(53, 200, 255, .2);
+      border-bottom: 1px solid rgba(53, 200, 255, .2);
+    }
+    .metric { flex: 1; padding: 0 13px; border-right: 1px solid rgba(53, 200, 255, .17); }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { border: 0; }
+    .m-label { color: #659db8; font: 500 9px "Oxanium", monospace; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .m-value { color: #bceeff; font: 600 11px "Oxanium", monospace; letter-spacing: 1px; }
+    .terminal {
+      position: relative;
+      padding: 24px clamp(17px, 3vw, 28px);
+      background: linear-gradient(145deg, rgba(8, 31, 51, .96), rgba(3, 14, 27, .98));
+      border: 1px solid rgba(53, 200, 255, .48);
+      box-shadow: 0 0 0 1px rgba(53, 200, 255, .08) inset, 0 0 34px rgba(0, 143, 220, .15), inset 0 0 40px rgba(0, 154, 220, .055);
+      clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
+    }
+    .terminal::before {
+      content: ""; position: absolute; inset: 8px; border: 1px solid rgba(53, 200, 255, .12);
+      pointer-events: none;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+    }
+    .t-head {
+      display: flex; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid rgba(53, 200, 255, .22); padding-bottom: 14px;
+      color: #bcefff; font: 600 11px "Oxanium", monospace; letter-spacing: 1.5px;
+    }
+    .t-code { color: #5798b7; font-size: 9px; }
+    .prompt { margin: 18px 0 15px; color: #9bbdce; font-size: 12px; line-height: 1.8; }
+    .label { margin-bottom: 9px; color: #75b9d5; font: 600 9px "Oxanium", monospace; letter-spacing: 2px; }
+    .code { display: flex; align-items: center; gap: 8px; margin-bottom: 17px; }
+    .prefix {
+      color: #b8f1ff; white-space: nowrap; font: 700 26px "Oxanium", monospace;
+      letter-spacing: 1px; text-shadow: 0 0 12px rgba(47, 198, 255, .38);
+    }
+    .slots { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .slot {
+      height: 56px; display: grid; place-items: center;
+      background: linear-gradient(#03101e, #071c30);
+      border: 1px solid rgba(70, 198, 255, .45);
+      box-shadow: inset 0 0 14px rgba(0, 162, 231, .12);
+      color: #a7efff; font: 700 27px "Oxanium", monospace;
+      text-shadow: 0 0 12px rgba(50, 208, 255, .55);
+    }
+    .slot.empty { color: #477d99; text-shadow: none; }
+    .status { min-height: 20px; margin: 0 0 12px; color: #70abc6; font: 500 10px "Oxanium", monospace; letter-spacing: .8px; }
+    .status.error { color: var(--red); }
+    .status.success { color: var(--green); }
+    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key, .action {
+      cursor: pointer; transition: .15s;
+      clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    }
+    .key {
+      min-height: 50px; border: 1px solid rgba(65, 185, 235, .28);
+      background: linear-gradient(#0d3955, #051b2e); color: #e0f9ff;
+      font: 600 20px "Oxanium", monospace;
+    }
+    .key:hover { background: linear-gradient(#125c83, #082d49); box-shadow: 0 0 13px rgba(40, 188, 255, .18); }
+    .key:active, .action:active { transform: scale(.97); }
+    .key.utility { color: #8bcde4; font-size: 10px; letter-spacing: 1px; }
+    .actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 9px; margin-top: 11px; }
+    .action {
+      min-height: 47px; border: 1px solid rgba(53, 200, 255, .4);
+      background: #09263d; color: #bdefff;
+      font: 600 10px "Oxanium", monospace; letter-spacing: 1.4px;
+    }
+    .action.primary { background: linear-gradient(90deg, #07517c, #087eae); color: white; box-shadow: 0 0 17px rgba(0, 174, 255, .16); }
+    .action:hover { filter: brightness(1.2); }
+    .t-foot {
+      display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px;
+      border-top: 1px solid rgba(53, 200, 255, .16);
+      color: #4f829c; font: 500 8px "Oxanium", monospace; letter-spacing: 1px;
+    }
+    footer {
+      width: min(1010px, 100%); margin: 0 auto; display: flex; justify-content: space-between; gap: 12px;
+      color: #416b82; font: 500 8px "Oxanium", monospace; letter-spacing: 1.2px;
+    }
+    .video-layer {
+      position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+      padding: 0; background: #000;
+    }
+    .video-layer.show { display: flex; }
+    .video-frame { width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    .video-frame video { display: block; width: 100%; height: 100%; max-height: 100vh; object-fit: contain; background: #000; }
+    .video-close {
+      position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+      padding: 8px 13px; border: 1px solid rgba(100, 215, 255, .38);
+      background: rgba(3, 19, 34, .76); color: #c7f3ff;
+      font: 600 10px "Oxanium", monospace; letter-spacing: 1px; cursor: pointer;
+      opacity: .72;
+    }
+    .video-msg {
+      display: none; position: absolute; bottom: 20px; left: 12px; right: 12px;
+      text-align: center; padding: 15px; color: #a8dff0; background: rgba(4, 23, 39, .94);
+      font-size: 12px; line-height: 1.8;
+    }
+    .video-msg.show { display: block; }
+    @media (max-width: 760px) {
+      .shell { padding: 17px 14px; }
+      main { grid-template-columns: 1fr; gap: 26px; padding: 34px 0; }
+      .intro { text-align: center; }
+      .lead { font-size: 13px; margin: 18px auto 20px; max-width: 520px; }
+      .terminal { width: 100%; max-width: 520px; margin: auto; }
+      h1 { font-size: clamp(34px, 9vw, 48px); }
+    }
+    @media (max-width: 390px) {
+      .brand-name { font-size: 10px; }
+      .online { font-size: 8px; }
+      .terminal { padding: 20px 14px; }
+      .prefix { font-size: 22px; }
+      .slot { height: 50px; font-size: 24px; }
+      .key { min-height: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid"></div><div class="scanlines"></div>
+  <div class="cityline" aria-hidden="true">
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <g fill="#061b2d" stroke="#176187" stroke-width="1">
+        <path d="M0 280V150h65v-35h20v35h38v130zM130 280V100h62V60h20v40h45v180zM260 280V165h50v-48h20v48h45v115zM375 280V90h78V55h20v35h42v190zM515 280V145h55v-35h20v35h42v135zM632 280V68h70V32h20v36h50v212zM772 280V130h55V78h22v52h43v150zM892 280V85h78V50h20v35h42v195zM1032 280V150h52v-48h22v48h44v130zM1150 280V80h72V42h22v38h50v200zM1294 280V140h58v-43h20v43h68v140z"/>
+      </g>
+      <g fill="#35c9ff" opacity=".55">
+        <path d="M151 120h8v10h-8zM174 120h8v10h-8zM151 145h8v10h-8zM174 145h8v10h-8zM397 112h8v10h-8zM421 112h8v10h-8zM397 138h8v10h-8zM421 138h8v10h-8zM650 95h8v10h-8zM675 95h8v10h-8zM650 121h8v10h-8zM675 121h8v10h-8zM913 110h8v10h-8zM938 110h8v10h-8zM913 136h8v10h-8zM938 136h8v10h-8zM1172 108h8v10h-8zM1197 108h8v10h-8zM1172 134h8v10h-8zM1197 134h8v10h-8z"/>
+      </g>
+      <path d="M0 250H1440" stroke="#1a9bc9" stroke-opacity=".4"/>
+    </svg>
+  </div>
+
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div><div class="brand-name">SIRIUS RESEARCH INSTITUTE</div><div class="brand-sub">CENTRAL ACCESS NETWORK</div></div>
+      </div>
+      <div class="online"><span class="dot"></span>SYSTEM ONLINE</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="kicker">AUTHORIZED PERSONNEL // NOTICE</div>
+        <h1>CLASSIFIED<span>BRIEFING</span></h1>
+        <p class="lead">기밀 브리핑 자료 열람을 위해<br>연구원 ID 카드에 기재된 <strong>인증 코드</strong>를 입력하십시오.</p>
+        <div class="metrics">
+          <div class="metric"><div class="m-label">ACCESS LEVEL</div><div class="m-value">RESEARCHER</div></div>
+          <div class="metric"><div class="m-label">FILE STATUS</div><div class="m-value">RESTRICTED</div></div>
+          <div class="metric"><div class="m-label">NETWORK</div><div class="m-value">SECURE</div></div>
+        </div>
+      </section>
+
+      <section class="terminal" aria-label="인증 코드 입력">
+        <div class="t-head"><span>IDENTITY VERIFICATION</span><span class="t-code">NODE 02 / ACCESS</span></div>
+        <p class="prompt">연구원 ID 카드의 코드를 확인한 뒤<br>아래 네 자리 숫자를 입력하십시오.</p>
+        <div class="label">ACCESS CODE</div>
+        <div class="code">
+          <div class="prefix">S2-</div>
+          <div class="slots">
+            <div class="slot empty" id="s0">_</div><div class="slot empty" id="s1">_</div><div class="slot empty" id="s2">_</div><div class="slot empty" id="s3">_</div>
+          </div>
+        </div>
+        <div class="status" id="status" aria-live="polite">SYSTEM STANDBY // CODE REQUIRED</div>
+        <div class="pad">
+          <button class="key" data-n="1">1</button><button class="key" data-n="2">2</button><button class="key" data-n="3">3</button>
+          <button class="key" data-n="4">4</button><button class="key" data-n="5">5</button><button class="key" data-n="6">6</button>
+          <button class="key" data-n="7">7</button><button class="key" data-n="8">8</button><button class="key" data-n="9">9</button>
+          <button class="key utility" id="del">DELETE</button><button class="key" data-n="0">0</button><button class="key utility" id="clear">CLEAR</button>
+        </div>
+        <div class="actions"><button class="action" id="reset">RESET INPUT</button><button class="action primary" id="open">ACCESS FILE</button></div>
+        <div class="t-foot"><span>SECURE CHANNEL / ENCRYPTED</span><span>AUTH // S2</span></div>
+      </section>
+    </main>
+
+    <footer><span>SIRIUS // RESEARCH SYSTEM</span><span>AUTHORIZED ACCESS ONLY</span></footer>
+  </div>
+
+  <div class="video-layer" id="layer" role="dialog" aria-modal="true" aria-label="기밀 브리핑 영상">
+    <div class="video-frame">
+      <button class="video-close" id="close">CLOSE</button>
+      <video id="video" playsinline preload="auto">
+        <source src="briefing.mp4" type="video/mp4">
+        브라우저가 동영상을 지원하지 않습니다.
+      </video>
+      <div class="video-msg" id="videoMsg">영상 파일을 불러오지 못했습니다.<br>briefing.mp4 파일이 index.html과 같은 폴더에 있는지 확인해 주세요.</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const CORRECT_CODE = "1862";
+  let input = "";
+  const slots = [0,1,2,3].map(i => document.getElementById("s" + i));
+  const status = document.getElementById("status");
+  const layer = document.getElementById("layer");
+  const video = document.getElementById("video");
+  const videoMsg = document.getElementById("videoMsg");
+
+  function setStatus(message, type = "") {
+    status.textContent = message;
+    status.className = "status" + (type ? " " + type : "");
+  }
+  function render() {
+    slots.forEach((slot, i) => {
+      slot.textContent = input[i] || "_";
+      slot.classList.toggle("empty", !input[i]);
+    });
+  }
+  function addDigit(digit) {
+    if (input.length >= 4) return;
+    input += digit;
+    render();
+    setStatus("INPUT RECEIVED // " + input.length + " OF 4");
+  }
+  function clearInput() {
+    input = "";
+    render();
+    setStatus("SYSTEM STANDBY // CODE REQUIRED");
+  }
+  function closeVideo() {
+    video.pause();
+    layer.classList.remove("show");
+  }
+  function accessFile() {
+    if (input.length !== 4) {
+      setStatus("FOUR DIGITS REQUIRED", "error");
+      return;
+    }
+    if (input !== CORRECT_CODE) {
+      setStatus("ACCESS DENIED // VERIFY ID CARD", "error");
+      input = "";
+      render();
+      return;
+    }
+
+    setStatus("IDENTITY VERIFIED // ACCESS GRANTED", "success");
+    layer.classList.add("show");
+    videoMsg.classList.remove("show");
+    video.pause();
+    video.currentTime = 0;
+    video.load();
+
+    // The access button is a user gesture, so playback with audio can begin.
+    const playRequest = video.play();
+    if (playRequest && typeof playRequest.catch === "function") {
+      playRequest.catch(() => {
+        videoMsg.classList.add("show");
+      });
+    }
+  }
+
+  document.querySelectorAll("[data-n]").forEach(button => {
+    button.addEventListener("click", () => addDigit(button.dataset.n));
+  });
+  document.getElementById("del").addEventListener("click", () => {
+    input = input.slice(0, -1);
+    render();
+    setStatus("LAST DIGIT REMOVED");
+  });
+  document.getElementById("clear").addEventListener("click", clearInput);
+  document.getElementById("reset").addEventListener("click", clearInput);
+  document.getElementById("open").addEventListener("click", accessFile);
+  document.getElementById("close").addEventListener("click", closeVideo);
+  video.addEventListener("error", () => videoMsg.classList.add("show"));
+  video.addEventListener("loadeddata", () => videoMsg.classList.remove("show"));
+
+  document.addEventListener("keydown", event => {
+    if (layer.classList.contains("show")) {
+      if (event.key === "Escape") closeVideo();
+      return;
+    }
+    if (/^[0-9]$/.test(event.key)) addDigit(event.key);
+    else if (event.key === "Backspace") {
+      input = input.slice(0, -1);
+      render();
+    } else if (event.key === "Enter") accessFile();
+    else if (event.key.toLowerCase() === "c") clearInput();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
